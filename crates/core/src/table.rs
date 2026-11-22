@@ -11,7 +11,7 @@
 //! Bottom  | 5, 0   | 1, 1
 //! ```
 
-use crate::normal_form::Game;
+use crate::normal_form::{validate, Game};
 
 /// Splits a table line on `|` and trims each cell.
 fn cells(line: &str) -> Vec<&str> {
@@ -63,11 +63,13 @@ pub fn parse(input: &str) -> Result<Game, String> {
         return Err("the table has no rows".to_string());
     }
 
-    Ok(Game {
+    let game = Game {
         row_strategies,
         col_strategies,
         payoffs,
-    })
+    };
+    validate(&game).map_err(|e| format!("invalid game: {e:?}"))?;
+    Ok(game)
 }
 
 /// Parses `a, b` into a pair of payoffs.
@@ -75,10 +77,9 @@ fn parse_cell(cell: &str) -> Result<(f64, f64), String> {
     let (a, b) = cell
         .split_once(',')
         .ok_or_else(|| format!("expected `row payoff, column payoff`, got `{cell}`"))?;
-    let number = |s: &str| {
-        s.trim()
-            .parse::<f64>()
-            .map_err(|_| format!("`{}` is not a number", s.trim()))
+    let number = |s: &str| match s.trim().parse::<f64>() {
+        Ok(x) if x.is_finite() => Ok(x),
+        _ => Err(format!("`{}` is not a finite number", s.trim())),
     };
     Ok((number(a)?, number(b)?))
 }
@@ -118,5 +119,14 @@ mod tests {
     #[test]
     fn rejects_table_without_rows() {
         assert!(parse("| A | B\n").is_err());
+    }
+
+    #[test]
+    fn rejects_nan_and_infinity() {
+        for bad in ["NaN", "inf", "-inf"] {
+            let err = parse(&format!("| A\nX | {bad}, 1\n")).unwrap_err();
+            assert!(err.starts_with("line 2"), "{err}");
+            assert!(err.contains("not a finite number"), "{err}");
+        }
     }
 }

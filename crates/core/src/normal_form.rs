@@ -11,11 +11,51 @@ pub enum Player {
 ///
 /// `payoffs[r][c]` is `(row payoff, column payoff)` when the row player
 /// plays strategy `r` and the column player plays strategy `c`.
+///
+/// The solving functions assume a valid game: check games built by hand
+/// with [`validate`] first. [`crate::table::parse`] already does.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Game {
     pub row_strategies: Vec<String>,
     pub col_strategies: Vec<String>,
     pub payoffs: Vec<Vec<(f64, f64)>>,
+}
+
+/// Why a game cannot be solved.
+#[derive(Debug, Clone, PartialEq)]
+pub enum GameError {
+    /// A player has no strategy.
+    NoStrategies,
+    /// The payoff matrix does not have one row per row strategy.
+    RowCount { expected: usize, found: usize },
+    /// A payoff row does not have one cell per column strategy.
+    RowLength { row: usize, expected: usize, found: usize },
+    /// A payoff is NaN or infinite: comparisons with it are meaningless.
+    NonFinite { row: usize, col: usize },
+}
+
+/// Checks that the payoff matrix matches the strategy lists and that every
+/// payoff is a finite number.
+pub fn validate(game: &Game) -> Result<(), GameError> {
+    let rows = game.row_strategies.len();
+    let cols = game.col_strategies.len();
+    if rows == 0 || cols == 0 {
+        return Err(GameError::NoStrategies);
+    }
+    if game.payoffs.len() != rows {
+        return Err(GameError::RowCount { expected: rows, found: game.payoffs.len() });
+    }
+    for (r, row) in game.payoffs.iter().enumerate() {
+        if row.len() != cols {
+            return Err(GameError::RowLength { row: r, expected: cols, found: row.len() });
+        }
+        for (c, &(a, b)) in row.iter().enumerate() {
+            if !a.is_finite() || !b.is_finite() {
+                return Err(GameError::NonFinite { row: r, col: c });
+            }
+        }
+    }
+    Ok(())
 }
 
 /// True if, for `player`, strategy `a` pays strictly more than strategy `b`
