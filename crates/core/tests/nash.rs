@@ -1,4 +1,6 @@
-use equilibre_core::normal_form::{best_responses, equilibrium_share, pure_nash, Game, Player};
+use equilibre_core::normal_form::{
+    best_response_share, best_responses, equilibrium_share, pure_nash, Game, Player,
+};
 
 fn game(rows: &[&str], cols: &[&str], payoffs: Vec<Vec<(f64, f64)>>) -> Game {
     Game {
@@ -158,4 +160,30 @@ fn column_player_ties_on_every_strategy() {
         best_responses(&freelance_with_edge(), Player::Column, 2),
         vec![0, 1, 2]
     );
+}
+
+/// A against a bot that always quotes 550: 530 is the best reply, 515 wins
+/// the project but is not the best reply.
+const AGAINST_BOT_550: [(usize, usize); 4] = [(0, 0), (1, 0), (2, 0), (1, 0)];
+
+#[test]
+fn row_best_response_share_against_a_fixed_bot() {
+    assert_eq!(
+        best_response_share(&price_war(), Player::Row, &AGAINST_BOT_550),
+        0.5
+    );
+}
+
+/// The bot never adapts, so it never plays a best response to A.
+#[test]
+fn column_best_response_share_of_a_fixed_bot() {
+    assert_eq!(
+        best_response_share(&price_war(), Player::Column, &AGAINST_BOT_550),
+        0.0
+    );
+}
+
+#[test]
+fn best_response_share_of_an_empty_match_is_zero() {
+    assert_eq!(best_response_share(&price_war(), Player::Row, &[]), 0.0);
 }
