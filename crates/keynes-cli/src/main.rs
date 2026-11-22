@@ -56,6 +56,14 @@ fn main() -> ExitCode {
             eprintln!("error: the fraction must be between 0 and 1");
             ExitCode::FAILURE
         }
+        Err(KeynesError::NonFinite) => {
+            eprintln!("error: every number must be finite (no NaN or infinity)");
+            ExitCode::FAILURE
+        }
+        Err(KeynesError::InvalidRange) => {
+            eprintln!("error: the range must satisfy 0 <= low < high");
+            ExitCode::FAILURE
+        }
         Err(KeynesError::OutOfRange) => {
             let outside: Vec<&str> = choices
                 .iter()
