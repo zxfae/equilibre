@@ -29,7 +29,11 @@ pub enum GameError {
     /// The payoff matrix does not have one row per row strategy.
     RowCount { expected: usize, found: usize },
     /// A payoff row does not have one cell per column strategy.
-    RowLength { row: usize, expected: usize, found: usize },
+    RowLength {
+        row: usize,
+        expected: usize,
+        found: usize,
+    },
     /// A payoff is NaN or infinite: comparisons with it are meaningless.
     NonFinite { row: usize, col: usize },
 }
@@ -43,11 +47,18 @@ pub fn validate(game: &Game) -> Result<(), GameError> {
         return Err(GameError::NoStrategies);
     }
     if game.payoffs.len() != rows {
-        return Err(GameError::RowCount { expected: rows, found: game.payoffs.len() });
+        return Err(GameError::RowCount {
+            expected: rows,
+            found: game.payoffs.len(),
+        });
     }
     for (r, row) in game.payoffs.iter().enumerate() {
         if row.len() != cols {
-            return Err(GameError::RowLength { row: r, expected: cols, found: row.len() });
+            return Err(GameError::RowLength {
+                row: r,
+                expected: cols,
+                found: row.len(),
+            });
         }
         for (c, &(a, b)) in row.iter().enumerate() {
             if !a.is_finite() || !b.is_finite() {
@@ -79,28 +90,14 @@ pub fn strictly_dominates_among(
     b: usize,
     opponents: &[usize],
 ) -> bool {
-    match player {
-        Player::Row => {
-            // Only the opponent's strategies still in play: those already
-            // eliminated must not count in the comparison.
-            for &c in opponents {
-                let gain_a = game.payoffs[a][c].0;
-                let gain_b = game.payoffs[b][c].0;
+    let payoff = |own: usize, other: usize| match player {
+        Player::Row => game.payoffs[own][other].0,
+        Player::Column => game.payoffs[other][own].1,
+    };
 
-                if gain_a <= gain_b {
-                    return false;
-                }
-            }
-        }
-        Player::Column => {
-            for &r in opponents {
-                let gain_a = game.payoffs[r][a].1;
-                let gain_b = game.payoffs[r][b].1;
-
-                if gain_a <= gain_b {
-                    return false;
-                }
-            }
+    for &o in opponents {
+        if payoff(a, o) <= payoff(b, o) {
+            return false;
         }
     }
     true
@@ -110,33 +107,22 @@ pub fn strictly_dominates_among(
 /// and pays strictly more against at least one strategy of the opponent.
 pub fn weakly_dominates(game: &Game, player: Player, a: usize, b: usize) -> bool {
     let mut strictly_better = false;
+    let payoff = |own: usize, other: usize| match player {
+        Player::Row => game.payoffs[own][other].0,
+        Player::Column => game.payoffs[other][own].1,
+    };
 
-    match player {
-        Player::Row => {
-            for c in 0..game.col_strategies.len() {
-                let gain_a = game.payoffs[a][c].0;
-                let gain_b = game.payoffs[b][c].0;
+    let n = match player {
+        Player::Row => game.col_strategies.len(),
+        Player::Column => game.row_strategies.len(),
+    };
 
-                if gain_a > gain_b {
-                    strictly_better = true;
-                }
-                if gain_a < gain_b {
-                    return false;
-                }
-            }
+    for c in 0..n {
+        if payoff(a, c) > payoff(b, c) {
+            strictly_better = true;
         }
-        Player::Column => {
-            for row in &game.payoffs {
-                let gain_a = row[a].1;
-                let gain_b = row[b].1;
-
-                if gain_a > gain_b {
-                    strictly_better = true;
-                }
-                if gain_a < gain_b {
-                    return false;
-                }
-            }
+        if payoff(a, c) < payoff(b, c) {
+            return false;
         }
     }
     strictly_better
@@ -246,7 +232,7 @@ pub fn equilibrium_share(game: &Game, moves: &[(usize, usize)]) -> f64 {
 /// Best responses of `player` when the opponent plays strategy `opponent`:
 /// every strategy that pays the most against it, in table order (several on a tie).
 pub fn best_responses(game: &Game, player: Player, opponent: usize) -> Vec<usize> {
-    let gain = |s: usize| match player {
+    let payoff = |s: usize| match player {
         Player::Row => game.payoffs[s][opponent].0,
         Player::Column => game.payoffs[opponent][s].1,
     };
@@ -258,15 +244,15 @@ pub fn best_responses(game: &Game, player: Player, opponent: usize) -> Vec<usize
     let mut best = f64::NEG_INFINITY;
 
     for s in 0..n {
-        if gain(s) > best {
-            best = gain(s);
+        if payoff(s) > best {
+            best = payoff(s);
         }
     }
 
     let mut responses = Vec::new();
 
     for s in 0..n {
-        if gain(s) == best {
+        if payoff(s) == best {
             responses.push(s);
         }
     }

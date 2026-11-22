@@ -206,3 +206,18 @@ fn bottom_does_not_dominate_middle_with_three_rows() {
         MIDDLE
     ));
 }
+
+/// One column where `a` does worse is enough to rule out domination, even when
+/// later columns are better again: the check must stop at the first loss.
+#[test]
+fn a_single_loss_rules_out_weak_domination() {
+    let g = Game {
+        row_strategies: vec!["a".to_string(), "b".to_string()],
+        col_strategies: vec!["x".to_string(), "y".to_string(), "z".to_string()],
+        payoffs: vec![
+            vec![(5.0, 0.0), (1.0, 0.0), (6.0, 0.0)],
+            vec![(3.0, 0.0), (4.0, 0.0), (2.0, 0.0)],
+        ],
+    };
+    assert!(!weakly_dominates(&g, Player::Row, 0, 1));
+}
