@@ -215,3 +215,34 @@ pub fn equilibrium_share(game: &Game, moves: &[(usize, usize)]) -> f64 {
 
     count as f64 / moves.len() as f64
 }
+
+/// Best responses of `player` when the opponent plays strategy `opponent`:
+/// every strategy that pays the most against it, in table order (several on a tie).
+pub fn best_responses(game: &Game, player: Player, opponent: usize) -> Vec<usize> {
+    let gain = |s: usize| match player {
+        Player::Row => game.payoffs[s][opponent].0,
+        Player::Column => game.payoffs[opponent][s].1,
+    };
+    let n = match player {
+        Player::Row => game.row_strategies.len(),
+        Player::Column => game.col_strategies.len(),
+    };
+
+    let mut best = f64::NEG_INFINITY;
+
+    for s in 0..n {
+        if gain(s) > best {
+            best = gain(s);
+        }
+    }
+
+    let mut responses = Vec::new();
+
+    for s in 0..n {
+        if gain(s) == best {
+            responses.push(s);
+        }
+    }
+
+    responses
+}

@@ -1,4 +1,4 @@
-use equilibre_core::normal_form::{equilibrium_share, pure_nash, Game};
+use equilibre_core::normal_form::{best_responses, equilibrium_share, pure_nash, Game, Player};
 
 fn game(rows: &[&str], cols: &[&str], payoffs: Vec<Vec<(f64, f64)>>) -> Game {
     Game {
@@ -118,4 +118,44 @@ fn share_counts_every_equilibrium() {
 fn share_is_zero_without_equilibrium() {
     let moves = [(0, 0), (0, 1), (1, 0), (1, 1)];
     assert_eq!(equilibrium_share(&matching_pennies(), &moves), 0.0);
+}
+
+fn freelance_with_edge() -> Game {
+    game(
+        &["me 550", "me 530", "me 515"],
+        &["sam 550", "sam 530", "sam 515"],
+        vec![
+            vec![(11.0, 0.0), (0.0, 10.6), (0.0, 10.3)],
+            vec![(10.6, 0.0), (10.6, 0.0), (0.0, 10.3)],
+            vec![(10.3, 0.0), (10.3, 0.0), (10.3, 0.0)],
+        ],
+    )
+}
+
+/// Against 550, undercutting by one step pays more than going to the floor.
+#[test]
+fn best_response_to_550_is_530() {
+    assert_eq!(best_responses(&price_war(), Player::Row, 0), vec![1]);
+}
+
+/// Against 530, only 515 wins the project.
+#[test]
+fn best_response_to_530_is_515() {
+    assert_eq!(best_responses(&price_war(), Player::Row, 1), vec![2]);
+}
+
+/// Against 515, matching it and splitting beats losing.
+#[test]
+fn best_response_to_515_is_515() {
+    assert_eq!(best_responses(&price_war(), Player::Row, 2), vec![2]);
+}
+
+/// When I quote 515 with my edge, Sam earns nothing whatever he does:
+/// all three of his prices are best responses.
+#[test]
+fn column_player_ties_on_every_strategy() {
+    assert_eq!(
+        best_responses(&freelance_with_edge(), Player::Column, 2),
+        vec![0, 1, 2]
+    );
 }
