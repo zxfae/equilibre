@@ -195,3 +195,23 @@ pub fn pure_nash(game: &Game) -> Vec<(usize, usize)> {
     }
     equilibria
 }
+
+/// Share of observed rounds (between 0 and 1) played on a pure Nash
+/// equilibrium. `moves` lists each round as `(row choice, column choice)`.
+/// Measures how close real play came to the theory.
+pub fn equilibrium_share(game: &Game, moves: &[(usize, usize)]) -> f64 {
+    if moves.is_empty() {
+        return 0.0;
+    }
+
+    let equilibria = pure_nash(game);
+
+    let mut count = 0;
+    for m in moves {
+        if equilibria.contains(m) {
+            count += 1;
+        }
+    }
+
+    count as f64 / moves.len() as f64
+}

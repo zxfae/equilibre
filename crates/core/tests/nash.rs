@@ -1,4 +1,4 @@
-use equilibre_core::normal_form::{pure_nash, Game};
+use equilibre_core::normal_form::{equilibrium_share, pure_nash, Game};
 
 fn game(rows: &[&str], cols: &[&str], payoffs: Vec<Vec<(f64, f64)>>) -> Game {
     Game {
@@ -60,4 +60,62 @@ fn matching_pennies_has_no_pure_equilibrium() {
         ],
     );
     assert_eq!(pure_nash(&g), Vec::<(usize, usize)>::new());
+}
+
+fn price_war() -> Game {
+    game(
+        &["550", "530", "515"],
+        &["550", "530", "515"],
+        vec![
+            vec![(5.5, 5.5), (0.0, 10.6), (0.0, 10.3)],
+            vec![(10.6, 0.0), (5.3, 5.3), (0.0, 10.3)],
+            vec![(10.3, 0.0), (10.3, 0.0), (5.15, 5.15)],
+        ],
+    )
+}
+
+fn meeting_up() -> Game {
+    game(
+        &["cinema", "restaurant"],
+        &["cinema", "restaurant"],
+        vec![vec![(2.0, 1.0), (0.0, 0.0)], vec![(0.0, 0.0), (1.0, 2.0)]],
+    )
+}
+
+fn matching_pennies() -> Game {
+    game(
+        &["heads", "tails"],
+        &["heads", "tails"],
+        vec![
+            vec![(1.0, -1.0), (-1.0, 1.0)],
+            vec![(-1.0, 1.0), (1.0, -1.0)],
+        ],
+    )
+}
+
+/// No round played: nothing to measure, and no division by zero.
+#[test]
+fn share_of_an_empty_match_is_zero() {
+    assert_eq!(equilibrium_share(&price_war(), &[]), 0.0);
+}
+
+/// Price war: 515/515 comes up in rounds 2 and 4.
+#[test]
+fn share_counts_rounds_on_the_equilibrium() {
+    let moves = [(0, 0), (2, 2), (1, 2), (2, 2)];
+    assert_eq!(equilibrium_share(&price_war(), &moves), 0.5);
+}
+
+/// Meeting up: any of the two equilibria counts, and the same one can count twice.
+#[test]
+fn share_counts_every_equilibrium() {
+    let moves = [(0, 0), (1, 1), (0, 1), (1, 1)];
+    assert_eq!(equilibrium_share(&meeting_up(), &moves), 0.75);
+}
+
+/// Matching pennies: no equilibrium, so no round can be on one.
+#[test]
+fn share_is_zero_without_equilibrium() {
+    let moves = [(0, 0), (0, 1), (1, 0), (1, 1)];
+    assert_eq!(equilibrium_share(&matching_pennies(), &moves), 0.0);
 }
