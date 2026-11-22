@@ -1,0 +1,7 @@
+# Two freelancers quote the same 20-day project, payoffs in thousands of euros.
+# No edge: the client takes the cheaper quote, a tie is a coin flip (half the
+# project on average). Strategy names are day rates in euros.
+       | 550       | 530       | 515
+550    | 5.5, 5.5  | 0, 10.6   | 0, 10.3
+530    | 10.6, 0   | 5.3, 5.3  | 0, 10.3
+515    | 10.3, 0   | 10.3, 0   | 5.15, 5.15

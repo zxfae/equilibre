@@ -58,6 +58,22 @@ assert_eq!(result.cols, vec![1]); // Center
 
 Each round removes, at once, every strategy that is strictly dominated for either player.
 Bottom only becomes dominated once Right is gone: each removal makes the next one possible.
+
+### Reading a table
+
+`table::parse` builds a `Game` from the plain-text format used in `examples/*.game`, so any
+tool can load the same files.
+
+```rust
+use equilibre_core::{normal_form::pure_nash, table};
+
+let game = table::parse("
+           | Silent | Betray
+    Silent | 3, 3   | 0, 5
+    Betray | 5, 0   | 1, 1
+").unwrap();
+assert_eq!(pure_nash(&game), vec![(1, 1)]); // both betray
+```
 The number of rounds measures how far the players must reason about each other to reach
 the result. The prisoner's dilemma takes a single round; this game takes four.
 
