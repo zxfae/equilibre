@@ -173,21 +173,8 @@ pub fn pure_nash(game: &Game) -> Vec<(usize, usize)> {
 
     for &r in &rows {
         for &c in &cols {
-            //post-it
-            let mut row_ok = true;
-
-            for &r2 in &rows {
-                if game.payoffs[r2][c].0 > game.payoffs[r][c].0 {
-                    row_ok = false;
-                }
-            }
-
-            let mut col_ok = true;
-            for &c2 in &cols {
-                if game.payoffs[r][c2].1 > game.payoffs[r][c].1 {
-                    col_ok = false;
-                }
-            }
+            let row_ok = best_responses(game, Player::Row, c).contains(&r);
+            let col_ok = best_responses(game, Player::Column, r).contains(&c);
             if row_ok && col_ok {
                 equilibria.push((r, c));
             }
