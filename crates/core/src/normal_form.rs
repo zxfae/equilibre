@@ -7,6 +7,15 @@ pub enum Player {
     Column,
 }
 
+impl Player {
+    pub fn opponent(self) -> Player {
+        match self {
+            Player::Row => Player::Column,
+            Player::Column => Player::Row,
+        }
+    }
+}
+
 /// A two-player game in normal form.
 ///
 /// `payoffs[r][c]` is `(row payoff, column payoff)` when the row player
@@ -22,10 +31,19 @@ pub struct Game {
 }
 
 impl Game {
+    /// Payoff of player when they play own and the opponent plays opponent
     pub fn payoff(&self, player: Player, own: usize, opponent: usize) -> f64 {
         match player {
             Player::Row => self.payoffs[own][opponent].0,
             Player::Column => self.payoffs[opponent][own].1,
+        }
+    }
+
+    /// number of strategie available to player
+    pub fn strategy_count(&self, player: Player) -> usize {
+        match player {
+            Player::Row => self.row_strategies.len(),
+            Player::Column => self.col_strategies.len(),
         }
     }
 }
@@ -81,10 +99,7 @@ pub fn validate(game: &Game) -> Result<(), GameError> {
 /// True if, for `player`, strategy `a` pays strictly more than strategy `b`
 /// against every strategy of the opponent.
 pub fn strictly_dominates(game: &Game, player: Player, a: usize, b: usize) -> bool {
-    let n = match player {
-        Player::Row => game.col_strategies.len(),
-        Player::Column => game.row_strategies.len(),
-    };
+    let n = game.strategy_count(player.opponent());
     let all: Vec<usize> = (0..n).collect();
     strictly_dominates_among(game, player, a, b, &all)
 }
@@ -115,10 +130,7 @@ pub fn weakly_dominates(game: &Game, player: Player, a: usize, b: usize) -> bool
     let mut strictly_better = false;
     let payoff = |own: usize, opponent: usize| game.payoff(player, own, opponent);
 
-    let n = match player {
-        Player::Row => game.col_strategies.len(),
-        Player::Column => game.row_strategies.len(),
-    };
+    let n = game.strategy_count(player.opponent());
 
     for c in 0..n {
         if payoff(a, c) > payoff(b, c) {
@@ -239,10 +251,7 @@ pub fn equilibrium_share(game: &Game, moves: &[(usize, usize)]) -> f64 {
 /// every strategy that pays the most against it, in table order (several on a tie).
 pub fn best_responses(game: &Game, player: Player, opponent: usize) -> Vec<usize> {
     let payoff = |own: usize| game.payoff(player, own, opponent);
-    let n = match player {
-        Player::Row => game.row_strategies.len(),
-        Player::Column => game.col_strategies.len(),
-    };
+    let n = game.strategy_count(player);
 
     let mut best = f64::NEG_INFINITY;
 
