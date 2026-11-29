@@ -8,6 +8,7 @@ pub enum Player {
 }
 
 impl Player {
+    /// The other player.
     pub fn opponent(self) -> Player {
         match self {
             Player::Row => Player::Column,
@@ -31,7 +32,7 @@ pub struct Game {
 }
 
 impl Game {
-    /// Payoff of player when they play own and the opponent plays opponent
+    /// Payoff of `player` when they play `own` and the opponent plays `opponent`.
     pub fn payoff(&self, player: Player, own: usize, opponent: usize) -> f64 {
         match player {
             Player::Row => self.payoffs[own][opponent].0,
@@ -39,7 +40,7 @@ impl Game {
         }
     }
 
-    /// number of strategie available to player
+    /// Number of strategies available to `player`.
     pub fn strategy_count(&self, player: Player) -> usize {
         match player {
             Player::Row => self.row_strategies.len(),
