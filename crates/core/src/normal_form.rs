@@ -21,6 +21,15 @@ pub struct Game {
     pub payoffs: Vec<Vec<(f64, f64)>>,
 }
 
+impl Game {
+    pub fn payoff(&self, player: Player, own: usize, opponent: usize) -> f64 {
+        match player {
+            Player::Row => self.payoffs[own][opponent].0,
+            Player::Column => self.payoffs[opponent][own].1,
+        }
+    }
+}
+
 /// Why a game cannot be solved.
 #[derive(Debug, Clone, PartialEq)]
 pub enum GameError {
@@ -90,10 +99,7 @@ pub fn strictly_dominates_among(
     b: usize,
     opponents: &[usize],
 ) -> bool {
-    let payoff = |own: usize, other: usize| match player {
-        Player::Row => game.payoffs[own][other].0,
-        Player::Column => game.payoffs[other][own].1,
-    };
+    let payoff = |own: usize, opponent: usize| game.payoff(player, own, opponent);
 
     for &o in opponents {
         if payoff(a, o) <= payoff(b, o) {
@@ -107,10 +113,7 @@ pub fn strictly_dominates_among(
 /// and pays strictly more against at least one strategy of the opponent.
 pub fn weakly_dominates(game: &Game, player: Player, a: usize, b: usize) -> bool {
     let mut strictly_better = false;
-    let payoff = |own: usize, other: usize| match player {
-        Player::Row => game.payoffs[own][other].0,
-        Player::Column => game.payoffs[other][own].1,
-    };
+    let payoff = |own: usize, opponent: usize| game.payoff(player, own, opponent);
 
     let n = match player {
         Player::Row => game.col_strategies.len(),
@@ -235,10 +238,7 @@ pub fn equilibrium_share(game: &Game, moves: &[(usize, usize)]) -> f64 {
 /// Best responses of `player` when the opponent plays strategy `opponent`:
 /// every strategy that pays the most against it, in table order (several on a tie).
 pub fn best_responses(game: &Game, player: Player, opponent: usize) -> Vec<usize> {
-    let payoff = |s: usize| match player {
-        Player::Row => game.payoffs[s][opponent].0,
-        Player::Column => game.payoffs[opponent][s].1,
-    };
+    let payoff = |own: usize| game.payoff(player, own, opponent);
     let n = match player {
         Player::Row => game.row_strategies.len(),
         Player::Column => game.col_strategies.len(),
