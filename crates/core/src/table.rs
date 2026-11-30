@@ -68,7 +68,7 @@ pub fn parse(input: &str) -> Result<Game, String> {
         col_strategies,
         payoffs,
     };
-    validate(&game).map_err(|e| format!("invalid game: {e:?}"))?;
+    validate(&game).map_err(|e| format!("invalid game: {e}"))?;
     Ok(game)
 }
 
