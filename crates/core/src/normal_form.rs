@@ -66,6 +66,35 @@ pub enum GameError {
     NonFinite { row: usize, col: usize },
 }
 
+impl std::fmt::Display for GameError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            GameError::NoStrategies => write!(f, "a player has no strategy"),
+            GameError::RowCount { expected, found } => {
+                write!(f, "{found} payoff rows, expected {expected}")
+            }
+            GameError::RowLength {
+                row,
+                expected,
+                found,
+            } => {
+                write!(
+                    f,
+                    "row {} has {found} payoffs, expected {expected}",
+                    row + 1
+                )
+            }
+            GameError::NonFinite { row, col } => {
+                write!(
+                    f,
+                    "payoff at row {}, column {} is not a finite number",
+                    row + 1,
+                    col + 1
+                )
+            }
+        }
+    }
+}
 /// Checks that the payoff matrix matches the strategy lists and that every
 /// payoff is a finite number.
 pub fn validate(game: &Game) -> Result<(), GameError> {
