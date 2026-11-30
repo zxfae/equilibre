@@ -13,14 +13,15 @@ Notes on what I learn along the way: [zxfae/TIL](https://github.com/zxfae/TIL).
 
 - **Deterministic core.** Rules, payoffs and equilibria are computed by plain code, never guessed.
 - **No dependencies.** `equilibre-core` depends on nothing, so every block can be reused anywhere.
-- **Tests first.** Each concept starts with hand-solved examples turned into tests.
+- **Tests first.** Each concept starts with hand-solved examples turned into tests. The Rust
+  examples in this README are tests too.
 
 ## Games
 
 | Module | Game | Concepts |
 |---|---|---|
 | [`keynes`](crates/core/src/keynes.rs) | Keynesian beauty contest: pick a number, the closest to ⅔ of the average wins | best response, iterated reasoning (level-k), iterated elimination of dominated strategies, Nash equilibrium |
-| [`normal_form`](crates/core/src/normal_form.rs) | Any two-player game written as a payoff matrix, such as the prisoner's dilemma | strict and weak domination, iterated elimination of strictly dominated strategies, depth of reasoning, pure Nash equilibria |
+| [`normal_form`](crates/core/src/normal_form.rs) | Any two-player game written as a payoff matrix, such as the prisoner's dilemma | strict and weak domination, iterated elimination of strictly dominated strategies, depth of reasoning, best responses, pure Nash equilibria, measures of observed play |
 
 ## Library
 
@@ -30,7 +31,7 @@ A two-player game is a payoff matrix: `payoffs[row][col]` holds the row player's
 then the column player's. `iterated_elimination` removes strictly dominated strategies,
 round after round, and returns what was removed in each round and what is left.
 
-```
+```text
             Left     Center   Right
 Top        (2, 1)   (3, 3)   (0, 2)
 Middle     (1, 2)   (4, 3)   (1, 0)
@@ -59,6 +60,13 @@ assert_eq!(result.cols, vec![1]); // Center
 Each round removes, at once, every strategy that is strictly dominated for either player.
 Bottom only becomes dominated once Right is gone: each removal makes the next one possible.
 
+The number of rounds measures how far the players must reason about each other to reach
+the result. The prisoner's dilemma takes a single round; this game takes four.
+
+Only strict domination is used, so the result never depends on the order of removal.
+`strictly_dominates` and `weakly_dominates` are also available to compare two strategies
+directly.
+
 ### Reading a table
 
 `table::parse` builds a `Game` from the plain-text format used in `examples/*.game`, so any
@@ -74,12 +82,74 @@ let game = table::parse("
 ").unwrap();
 assert_eq!(pure_nash(&game), vec![(1, 1)]); // both betray
 ```
-The number of rounds measures how far the players must reason about each other to reach
-the result. The prisoner's dilemma takes a single round; this game takes four.
 
-Only strict domination is used, so the result never depends on the order of removal.
-`strictly_dominates` and `weakly_dominates` are also available to compare two strategies
-directly.
+A game built by hand can be checked with `validate`. Its errors read as sentences:
+
+```rust
+use equilibre_core::normal_form::{validate, Game};
+
+let game = Game {
+    row_strategies: vec!["top".into(), "bottom".into()],
+    col_strategies: vec!["left".into(), "right".into()],
+    payoffs: vec![vec![(1.0, 1.0), (0.0, 0.0)], vec![(0.0, 0.0)]],
+};
+let error = validate(&game).unwrap_err();
+assert_eq!(error.to_string(), "row 2 has 1 payoffs, expected 2");
+```
+
+### Best responses and equilibria
+
+Two freelancers quote a day rate for the same project; the cheaper quote wins it, a tie
+splits it (payoffs in thousands of euros).
+
+```rust
+use equilibre_core::normal_form::{best_responses, pure_nash, Player};
+use equilibre_core::table;
+
+let game = table::parse("
+           | 550       | 530       | 515
+    550    | 5.5, 5.5  | 0, 10.6   | 0, 10.3
+    530    | 10.6, 0   | 5.3, 5.3  | 0, 10.3
+    515    | 10.3, 0   | 10.3, 0   | 5.15, 5.15
+").unwrap();
+
+// Against 550, undercutting by one step (10.6) pays more than going to the floor (10.3).
+assert_eq!(best_responses(&game, Player::Row, 0), vec![1]);
+// Both at 515: each one's quote is a best response to the other's.
+assert_eq!(pure_nash(&game), vec![(2, 2)]);
+```
+
+`best_responses` returns every strategy that pays the most, so ties are kept. A pure Nash
+equilibrium is a cell where each player's strategy is a best response to the other's.
+
+### Measuring observed play
+
+Given the moves actually played, one `(row, column)` pair per round, two measures compare
+real play to the theory, each as a share between 0 and 1:
+
+- `equilibrium_share`: rounds played on a pure Nash equilibrium;
+- `best_response_share`: rounds where a player chose a best response to what the other
+  actually played.
+
+```rust
+use equilibre_core::normal_form::{best_response_share, equilibrium_share, Player};
+use equilibre_core::table;
+
+let game = table::parse("
+           | 550       | 530       | 515
+    550    | 5.5, 5.5  | 0, 10.6   | 0, 10.3
+    530    | 10.6, 0   | 5.3, 5.3  | 0, 10.3
+    515    | 10.3, 0   | 10.3, 0   | 5.15, 5.15
+").unwrap();
+
+// The column player always quotes 550; the row player tries 550, 530, 515, then 530.
+let moves = [(0, 0), (1, 0), (2, 0), (1, 0)];
+
+assert_eq!(equilibrium_share(&game, &moves), 0.0);
+assert_eq!(best_response_share(&game, Player::Row, &moves), 0.5); // the two rounds at 530
+```
+
+Winning the project is not the same as playing well: 515 beats 550, but 530 pays more.
 
 ## Tools
 
@@ -87,7 +157,7 @@ directly.
 
 Plays a beauty contest from a file of choices, one `name,choice` per line:
 
-```
+```text
 # examples/class.csv
 Tom,90
 Leo,50
@@ -100,7 +170,7 @@ Moi,0
 cargo run -p keynes-cli -- examples/class.csv
 ```
 
-```
+```text
 Players  5
 Average  38.60
 Target   25.73   (0.67 x average)
@@ -127,19 +197,19 @@ Install it with `cargo install --path crates/keynes-cli`, then run `keynes <file
 Solves a two-player game written as a payoff table: `|` between columns, and
 `row payoff, column payoff` in each cell.
 
-```
-# examples/freelance.game
-           | Sam 550  | Sam 530  | Sam 515
-Me 550     | 11, 0    | 0, 10.6  | 0, 10.3
-Me 530     | 10.6, 0  | 10.6, 0  | 0, 10.3
-Me 515     | 10.3, 0  | 10.3, 0  | 10.3, 0
+```text
+# examples/three-by-three.game
+          | Left   | Center | Right
+Top       | 2, 1   | 3, 3   | 0, 2
+Middle    | 1, 2   | 4, 3   | 1, 0
+Bottom    | 0, 4   | 2, 2   | 5, 1
 ```
 
 ```sh
 cargo run -p nash-cli -- examples/three-by-three.game
 ```
 
-```
+```text
 Game     3 x 3
 Rows     Top, Middle, Bottom
 Columns  Left, Center, Right
@@ -166,20 +236,28 @@ Install it with `cargo install --path crates/nash-cli`, then run `nash <file>`
 
 ## Layout
 
-```
+```text
 crates/
-├── core/          # crate `equilibre-core`: the games, no dependencies
+├── core/                  # crate `equilibre-core`: the games, no dependencies
 │   ├── src/
+│   │   ├── keynes.rs      # beauty contest
+│   │   ├── normal_form/   # two-player games
+│   │   │   ├── game.rs          # Game, Player, validation
+│   │   │   ├── domination.rs    # domination, iterated elimination
+│   │   │   ├── equilibrium.rs   # best responses, pure Nash equilibria
+│   │   │   └── measures.rs      # observed play compared to the theory
+│   │   └── table.rs       # plain-text payoff tables
 │   └── tests/
-├── keynes-cli/    # the `keynes` command
-└── nash-cli/      # the `nash` command
-examples/          # sample inputs
+├── keynes-cli/            # the `keynes` command
+└── nash-cli/              # the `nash` command
+examples/                  # sample inputs
 ```
 
 ## Usage
 
 ```sh
-cargo test
+cargo test                   # unit tests, and the Rust examples of this README
+cargo clippy --all-targets
 ```
 
 ## License

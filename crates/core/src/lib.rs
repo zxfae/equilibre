@@ -4,3 +4,8 @@
 pub mod keynes;
 pub mod normal_form;
 pub mod table;
+
+/// Runs the Rust examples of the README as doc-tests, so they cannot drift from the code.
+#[cfg(doctest)]
+#[doc = include_str!("../../../README.md")]
+pub struct ReadmeDoctests;
