@@ -21,32 +21,19 @@ pub fn strictly_dominates_among(
     opponents: &[usize],
 ) -> bool {
     let payoff = |own: usize, opponent: usize| game.payoff(player, own, opponent);
-
-    for &o in opponents {
-        if payoff(a, o) <= payoff(b, o) {
-            return false;
-        }
-    }
-    true
+    opponents.iter().all(|&o| payoff(a, o) > payoff(b, o))
 }
 
 /// True if, for `player`, strategy `a` never pays less than strategy `b`
 /// and pays strictly more against at least one strategy of the opponent.
 pub fn weakly_dominates(game: &Game, player: Player, a: usize, b: usize) -> bool {
-    let mut strictly_better = false;
     let payoff = |own: usize, opponent: usize| game.payoff(player, own, opponent);
 
     let n = game.strategy_count(player.opponent());
 
-    for c in 0..n {
-        if payoff(a, c) > payoff(b, c) {
-            strictly_better = true;
-        }
-        if payoff(a, c) < payoff(b, c) {
-            return false;
-        }
-    }
-    strictly_better
+    let never_worse = (0..n).all(|c| payoff(a, c) >= payoff(b, c));
+    let once_better = (0..n).any(|c| payoff(a, c) > payoff(b, c));
+    never_worse && once_better
 }
 
 /// Strategies removed during one round of iterated elimination, as indices
