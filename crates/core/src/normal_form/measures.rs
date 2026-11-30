@@ -2,18 +2,13 @@
 
 use super::{best_responses, pure_nash, Game, Player};
 
-///Share of rounds(between 0 and 1) for which 'test(row,col)' is true.
-///Enpty gives 0
+/// Share of rounds (between 0 and 1) for which `test(row, col)` is true.
+/// An empty list gives 0.
 fn share_of_rounds(moves: &[(usize, usize)], test: impl Fn(usize, usize) -> bool) -> f64 {
     if moves.is_empty() {
         return 0.0;
     }
-    let mut count = 0;
-    for &(r, c) in moves {
-        if test(r, c) {
-            count += 1;
-        }
-    }
+    let count = moves.iter().filter(|m| test(m.0, m.1)).count();
     count as f64 / moves.len() as f64
 }
 
