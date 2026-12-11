@@ -1,0 +1,8 @@
+# Penalty kick: the shooter (rows) picks a side, the goalkeeper (columns) dives.
+# Each cell is the chance of scoring; the game is zero-sum, so the goalkeeper
+# loses what the shooter scores. A shot to the left still scores half the time
+# when the goalkeeper guesses it. No pure equilibrium.
+          | Left       | Center     | Right
+Left      | 0.5, -0.5  | 1, -1      | 1, -1
+Center    | 1, -1      | 0, 0       | 1, -1
+Right     | 1, -1      | 1, -1      | 0, 0

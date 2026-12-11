@@ -21,7 +21,7 @@ Notes on what I learn along the way: [zxfae/TIL](https://github.com/zxfae/TIL).
 | Module | Game | Concepts |
 |---|---|---|
 | [`keynes`](crates/core/src/keynes.rs) | Keynesian beauty contest: pick a number, the closest to ⅔ of the average wins | best response, iterated reasoning (level-k), iterated elimination of dominated strategies, Nash equilibrium |
-| [`normal_form`](crates/core/src/normal_form.rs) | Any two-player game written as a payoff matrix, such as the prisoner's dilemma | strict and weak domination, iterated elimination of strictly dominated strategies, depth of reasoning, best responses, pure Nash equilibria, measures of observed play |
+| [`normal_form`](crates/core/src/normal_form.rs) | Any two-player game written as a payoff matrix, such as the prisoner's dilemma | strict and weak domination, iterated elimination of strictly dominated strategies, depth of reasoning, best responses, pure Nash equilibria, measures of observed play, expected payoff against a mixed strategy |
 
 ## Library
 
@@ -151,6 +151,51 @@ assert_eq!(best_response_share(&game, Player::Row, &moves), 0.5); // the two rou
 
 Winning the project is not the same as playing well: 515 beats 550, but 530 pays more.
 
+### Mixed strategies
+
+Some games have no pure equilibrium: whatever one player does, the other wants to switch.
+Then the players randomize. A mixed strategy is a list of frequencies, one per strategy,
+adding up to 1.
+
+`expected_payoff` gives the average payoff of one strategy against an opponent who
+randomizes: each frequency times the payoff of that cell, added up. In a penalty kick the
+shooter picks a side, the goalkeeper dives, and each cell is the chance of scoring. The game
+is zero-sum: the goalkeeper loses what the shooter scores.
+
+```rust
+use equilibre_core::normal_form::{expected_payoff, MixError, Player};
+use equilibre_core::table;
+
+let game = table::parse("
+              | Left       | Center     | Right
+    Left      | 0.5, -0.5  | 1, -1      | 1, -1
+    Center    | 1, -1      | 0, 0       | 1, -1
+    Right     | 1, -1      | 1, -1      | 0, 0
+").unwrap();
+
+// The goalkeeper dives left half the time, center and right a quarter each.
+let keeper = [0.5, 0.25, 0.25];
+
+// Every side then scores three times out of four: the shooter has no better option.
+assert_eq!(expected_payoff(&game, Player::Row, 0, &keeper), Ok(0.75));
+assert_eq!(expected_payoff(&game, Player::Row, 1, &keeper), Ok(0.75));
+assert_eq!(expected_payoff(&game, Player::Row, 2, &keeper), Ok(0.75));
+
+// A goalkeeper who leaves the left a little more often can be exploited.
+assert_eq!(expected_payoff(&game, Player::Row, 0, &[0.375, 0.375, 0.25]), Ok(0.8125));
+
+// A mix must have one frequency per strategy, none negative, adding up to 1.
+assert_eq!(
+    expected_payoff(&game, Player::Row, 0, &[3.0, 6.0, 2.0]),
+    Err(MixError::NotSummingToOne { sum: 11.0 })
+);
+```
+
+The goalkeeper dives left most often although the left is where the shooter scores least:
+it is the side where a dive saves only half the shots, so it needs the most cover. When
+every side pays the same, the shooter is indifferent, and that indifference is what a mixed
+equilibrium is made of.
+
 ## Tools
 
 ### `keynes`
@@ -229,7 +274,7 @@ Pure Nash equilibria
 The report shows each round of elimination, how many rounds it takes (how far the players
 must reason about each other), then every pure Nash equilibrium: a cell where neither player
 gains by switching alone. A game can have one, several (`examples/meeting.game`) or none
-(`examples/pennies.game`), in which case the players must randomize.
+(`examples/pennies.game`, `examples/penalty.game`), in which case the players must randomize.
 
 Install it with `cargo install --path crates/nash-cli`, then run `nash <file>`
 (use `-` to read from standard input).
@@ -245,7 +290,8 @@ crates/
 │   │   │   ├── game.rs          # Game, Player, validation
 │   │   │   ├── domination.rs    # domination, iterated elimination
 │   │   │   ├── equilibrium.rs   # best responses, pure Nash equilibria
-│   │   │   └── measures.rs      # observed play compared to the theory
+│   │   │   ├── measures.rs      # observed play compared to the theory
+│   │   │   └── mixed.rs         # mixed strategies, expected payoff
 │   │   └── table.rs       # plain-text payoff tables
 │   └── tests/
 ├── keynes-cli/            # the `keynes` command
