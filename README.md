@@ -15,6 +15,9 @@ Notes on what I learn along the way: [zxfae/TIL](https://github.com/zxfae/TIL).
 - **No dependencies.** `equilibre-core` depends on nothing, so every block can be reused anywhere.
 - **Tests first.** Each concept starts with hand-solved examples turned into tests. The Rust
   examples in this README are tests too.
+- **Cross-checked.** The pure equilibria that `nash` finds in every file of `examples/` match
+  those of [Nashpy](https://github.com/drvinceknight/Nashpy), an established Python library.
+  Run the check with `scripts/check_nashpy.py`.
 
 ## Modules
 
@@ -311,6 +314,7 @@ crates/
 ├── keynes-cli/            # the `keynes` command
 └── nash-cli/              # the `nash` command
 examples/                  # sample inputs
+scripts/check_nashpy.py    # cross-check against Nashpy (Python, outside the crates)
 ```
 
 ## Usage
