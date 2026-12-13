@@ -1,0 +1,8 @@
+# Inspection: a passenger pays or skips the 2 euro ticket; an inspector checks
+# or not. A caught passenger pays a 10 euro fine. A check costs the inspector 1;
+# catching a fraud is worth 4, letting one through costs 2. Not zero-sum: a
+# paying passenger and no check is the normal case, 0 for both.
+# No pure equilibrium: checks deter fraud, which makes checks a waste of time.
+            | Check    | No check
+Skip        | -8, 3    | 2, -2
+Pay         | 0, -1    | 0, 0

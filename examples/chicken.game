@@ -1,0 +1,7 @@
+# Chicken: two drivers race toward each other. Going straight while the other
+# swerves wins; both swerving is a draw; swerving alone loses face; both going
+# straight is a crash, the worst outcome. Two pure equilibria, where exactly one
+# driver gives way: each wants the other to be the one.
+              | Straight   | Swerve
+Straight      | -10, -10   | 2, 0
+Swerve        | 0, 2       | 1, 1

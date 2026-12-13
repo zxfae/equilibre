@@ -279,6 +279,20 @@ gains by switching alone. A game can have one, several (`examples/meeting.game`)
 Install it with `cargo install --path crates/nash-cli`, then run `nash <file>`
 (use `-` to read from standard input).
 
+### Classic games
+
+`examples/` holds the standard two-player games, ready to run through `nash`:
+
+| File | Game | Pure equilibria | Lesson |
+|---|---|---|---|
+| `dilemma.game` | Prisoner's dilemma | one, (Betray, Betray) | individual logic leads to an outcome both would rather avoid |
+| `stag-hunt.game` | Stag hunt | two, (Stag, Stag) and (Hare, Hare) | the better equilibrium needs trust, the safer one does not |
+| `meeting.game` | Battle of the sexes | two, one favouring each player | both want to coordinate but disagree on where |
+| `chicken.game` | Chicken | two, one player goes straight, the other swerves | whoever commits first wins, a crash costs both |
+| `pennies.game` | Matching pennies | none | being predictable loses, the players must randomize |
+| `inspection.game` | Inspection | none | the inspector checks sometimes, the taxpayer cheats sometimes |
+| `penalty.game` | Penalty kick | none | cover most the side where you are weakest |
+
 ## Layout
 
 ```text
