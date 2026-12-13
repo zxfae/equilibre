@@ -1,0 +1,7 @@
+# Stag hunt: two hunters go out without talking. A stag feeds both but needs
+# both of them; a hare can be caught alone. Hunting the stag alone brings
+# nothing home. Two pure equilibria: the better one needs trust, the safer
+# one does not.
+          | Stag   | Hare
+Stag      | 2, 2   | 0, 1
+Hare      | 1, 0   | 1, 1
