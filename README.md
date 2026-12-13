@@ -16,9 +16,9 @@ Notes on what I learn along the way: [zxfae/TIL](https://github.com/zxfae/TIL).
 - **Tests first.** Each concept starts with hand-solved examples turned into tests. The Rust
   examples in this README are tests too.
 
-## Games
+## Modules
 
-| Module | Game | Concepts |
+| Module | Covers | Concepts |
 |---|---|---|
 | [`keynes`](crates/core/src/keynes.rs) | Keynesian beauty contest: pick a number, the closest to ⅔ of the average wins | best response, iterated reasoning (level-k), iterated elimination of dominated strategies, Nash equilibrium |
 | [`normal_form`](crates/core/src/normal_form.rs) | Any two-player game written as a payoff matrix, such as the prisoner's dilemma | strict and weak domination, iterated elimination of strictly dominated strategies, depth of reasoning, best responses, pure Nash equilibria, measures of observed play, expected payoff against a mixed strategy |
