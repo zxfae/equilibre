@@ -3,18 +3,18 @@
 version = 4
 
 [[package]]
-name = "equilibre-core"
-version = "0.1.0"
-
-[[package]]
-name = "keynes-cli"
+name = "equilibre-cli"
 version = "0.1.0"
 dependencies = [
  "equilibre-core",
 ]
 
 [[package]]
-name = "nash-cli"
+name = "equilibre-core"
+version = "0.1.0"
+
+[[package]]
+name = "equilibre-keynes"
 version = "0.1.0"
 dependencies = [
  "equilibre-core",

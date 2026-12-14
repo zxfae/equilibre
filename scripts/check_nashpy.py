@@ -1,4 +1,4 @@
-"""Cross-check the pure Nash equilibria found by `nash` against Nashpy.
+"""Cross-check the pure Nash equilibria found by `equilibre` against Nashpy.
 
 Usage (from the repository root):
     python3 -m venv .venv && .venv/bin/pip install nashpy
@@ -39,10 +39,10 @@ def nashpy_pure(path):
     return found
 
 
-def nash_cli_pure(path):
-    """Pure equilibria printed by the `nash` command of this repository."""
+def cli_pure(path):
+    """Pure equilibria printed by the `equilibre` command of this repository."""
     out = subprocess.run(
-        ["cargo", "run", "-q", "-p", "nash-cli", "--", path],
+        ["cargo", "run", "-q", "-p", "equilibre-cli", "--", path],
         capture_output=True, text=True, check=True,
     ).stdout
     section = out.split("Pure Nash equilibria", 1)[1]
@@ -52,7 +52,7 @@ def nash_cli_pure(path):
 def main(paths):
     failed = False
     for path in paths:
-        ours, theirs = nash_cli_pure(path), nashpy_pure(path)
+        ours, theirs = cli_pure(path), nashpy_pure(path)
         status = "ok" if ours == theirs else "MISMATCH"
         failed |= ours != theirs
         print(f"{status:8} {path}: {sorted(ours) or 'none'}")
