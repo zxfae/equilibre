@@ -1,5 +1,7 @@
 # Équilibre
 
+[![CI](https://github.com/zxfae/equilibre/actions/workflows/ci.yml/badge.svg)](https://github.com/zxfae/equilibre/actions/workflows/ci.yml)
+
 Game theory building blocks in Rust: pure, deterministic and fully tested.
 
 Équilibre is a lab where I learn game theory by implementing it, then apply it to real
@@ -17,7 +19,7 @@ Notes on what I learn along the way: [zxfae/TIL](https://github.com/zxfae/TIL).
   examples in this README are tests too.
 - **Cross-checked.** The pure equilibria that `nash` finds in every file of `examples/` match
   those of [Nashpy](https://github.com/drvinceknight/Nashpy), an established Python library.
-  Run the check with `scripts/check_nashpy.py`.
+  Run the check with `scripts/check_nashpy.py`; continuous integration runs it on every change.
 
 ## Modules
 
@@ -344,7 +346,11 @@ scripts/check_nashpy.py    # cross-check against Nashpy (Python, outside the cra
 ```sh
 cargo test                   # unit tests, and the Rust examples of this README
 cargo clippy --all-targets
+cargo fmt --check
 ```
+
+Continuous integration runs these three commands and the Nashpy cross-check on every push
+and pull request.
 
 ## License
 
