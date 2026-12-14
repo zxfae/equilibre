@@ -24,7 +24,7 @@ Notes on what I learn along the way: [zxfae/TIL](https://github.com/zxfae/TIL).
 | Module | Covers | Concepts |
 |---|---|---|
 | [`keynes`](crates/core/src/keynes.rs) | Keynesian beauty contest: pick a number, the closest to ⅔ of the average wins | best response, iterated reasoning (level-k), iterated elimination of dominated strategies, Nash equilibrium |
-| [`normal_form`](crates/core/src/normal_form.rs) | Any two-player game written as a payoff matrix, such as the prisoner's dilemma | strict and weak domination, iterated elimination of strictly dominated strategies, depth of reasoning, best responses, pure Nash equilibria, measures of observed play, expected payoff against a mixed strategy |
+| [`normal_form`](crates/core/src/normal_form.rs) | Any two-player game written as a payoff matrix, such as the prisoner's dilemma | strict and weak domination, iterated elimination of strictly dominated strategies, depth of reasoning, best responses, pure Nash equilibria, measures of observed play, expected payoff against a mixed strategy, mixed Nash equilibrium check |
 
 ## Library
 
@@ -199,6 +199,28 @@ it is the side where a dive saves only half the shots, so it needs the most cove
 every side pays the same, the shooter is indifferent, and that indifference is what a mixed
 equilibrium is made of.
 
+`is_mixed_equilibrium` checks a pair of mixes. For each player it compares the payoff of
+their mix with the payoff of their best pure strategy, against the other's mix. If a pure
+strategy does strictly better, that player would switch, so it is not an equilibrium.
+
+```rust
+use equilibre_core::normal_form::is_mixed_equilibrium;
+use equilibre_core::table;
+
+let pennies = table::parse("
+             | Heads  | Tails
+    Heads    | 1, -1  | -1, 1
+    Tails    | -1, 1  | 1, -1
+").unwrap();
+
+// Half and half each: every strategy pays 0 on average, nobody gains by switching.
+assert_eq!(is_mixed_equilibrium(&pennies, &[0.5, 0.5], &[0.5, 0.5]), Ok(true));
+
+// A column player leaning to Heads: the row player now earns 0.5 with Heads alone,
+// against 0 with half and half, so it would switch.
+assert_eq!(is_mixed_equilibrium(&pennies, &[0.5, 0.5], &[0.75, 0.25]), Ok(false));
+```
+
 ## Tools
 
 ### `keynes`
@@ -308,7 +330,7 @@ crates/
 │   │   │   ├── domination.rs    # domination, iterated elimination
 │   │   │   ├── equilibrium.rs   # best responses, pure Nash equilibria
 │   │   │   ├── measures.rs      # observed play compared to the theory
-│   │   │   └── mixed.rs         # mixed strategies, expected payoff
+│   │   │   └── mixed.rs         # mixed strategies, expected payoff, equilibrium check
 │   │   └── table.rs       # plain-text payoff tables
 │   └── tests/
 ├── keynes-cli/            # the `keynes` command

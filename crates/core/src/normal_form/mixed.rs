@@ -85,3 +85,42 @@ pub fn expected_payoff(
 
     Ok(total)
 }
+
+/// Whether `row_mix` and `column_mix` form a mixed Nash equilibrium: neither player can
+/// do better with a pure strategy than with their own mix, against the other's mix.
+/// Checking pure strategies is enough, since a mix is an average of them.
+/// A pure equilibrium is the case where each mix puts all its weight on one strategy.
+/// Both mixes are validated first, with the errors of [`expected_payoff`].
+pub fn is_mixed_equilibrium(
+    game: &Game,
+    row_mix: &[f64],
+    column_mix: &[f64],
+) -> Result<bool, MixError> {
+    let mut row_mix_payoff = 0.0;
+    let mut best_row_payoff = f64::NEG_INFINITY;
+    for (i, &p) in row_mix.iter().enumerate() {
+        let payoff = expected_payoff(game, Player::Row, i, column_mix)?;
+        if payoff > best_row_payoff {
+            best_row_payoff = payoff;
+        }
+        row_mix_payoff += p * payoff;
+    }
+
+    let mut column_mix_payoff = 0.0;
+    let mut best_column_payoff = f64::NEG_INFINITY;
+    for (i, &p) in column_mix.iter().enumerate() {
+        let payoff = expected_payoff(game, Player::Column, i, row_mix)?;
+        if payoff > best_column_payoff {
+            best_column_payoff = payoff;
+        }
+        column_mix_payoff += p * payoff;
+    }
+
+    if best_row_payoff > row_mix_payoff + 1e-9 {
+        return Ok(false);
+    }
+    if best_column_payoff > column_mix_payoff + 1e-9 {
+        return Ok(false);
+    }
+    Ok(true)
+}
