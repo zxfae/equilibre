@@ -78,3 +78,27 @@ fn a_row_mix_that_does_not_sum_to_one_is_rejected() {
         Err(MixError::NotSummingToOne { sum: 1.8 })
     );
 }
+
+#[test]
+fn a_row_mix_with_too_many_entries_is_reported_as_wrong_length() {
+    let g = pennies();
+    assert_eq!(
+        is_mixed_equilibrium(&g, &[0.5, 0.25, 0.25], &[0.5, 0.5]),
+        Err(MixError::WrongLength {
+            expected: 2,
+            found: 3
+        })
+    );
+}
+
+#[test]
+fn a_column_mix_with_too_many_entries_is_reported_as_wrong_length() {
+    let g = pennies();
+    assert_eq!(
+        is_mixed_equilibrium(&g, &[0.5, 0.5], &[0.5, 0.25, 0.25]),
+        Err(MixError::WrongLength {
+            expected: 2,
+            found: 3
+        })
+    );
+}
