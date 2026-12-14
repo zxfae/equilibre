@@ -96,6 +96,13 @@ pub fn is_mixed_equilibrium(
     row_mix: &[f64],
     column_mix: &[f64],
 ) -> Result<bool, MixError> {
+    if row_mix.len() != game.strategy_count(Player::Row) {
+        return Err(MixError::WrongLength {
+            expected: game.strategy_count(Player::Row),
+            found: row_mix.len(),
+        });
+    }
+
     let mut row_mix_payoff = 0.0;
     let mut best_row_payoff = f64::NEG_INFINITY;
     for (i, &p) in row_mix.iter().enumerate() {
