@@ -309,7 +309,10 @@ fn nan_threshold_is_rejected() {
 
 #[test]
 fn negative_low_is_rejected() {
-    let rules = Rules { low: -10.0, ..Rules::default() };
+    let rules = Rules {
+        low: -10.0,
+        ..Rules::default()
+    };
     assert_eq!(
         compute_result(&[("Tom", 0.0)], &rules),
         Err(KeynesError::InvalidRange)
@@ -318,7 +321,11 @@ fn negative_low_is_rejected() {
 
 #[test]
 fn empty_range_is_rejected() {
-    let rules = Rules { low: 100.0, high: 100.0, ..Rules::default() };
+    let rules = Rules {
+        low: 100.0,
+        high: 100.0,
+        ..Rules::default()
+    };
     assert_eq!(
         reasoning_level(100.0, &rules),
         Err(KeynesError::InvalidRange)
@@ -328,7 +335,10 @@ fn empty_range_is_rejected() {
 #[test]
 fn bounds_stop_at_a_positive_low() {
     // range 10..100, fraction 2/3: 66.67, 44.44, 29.63, 19.75, 13.17, then 10
-    let rules = Rules { low: 10.0, ..Rules::default() };
+    let rules = Rules {
+        low: 10.0,
+        ..Rules::default()
+    };
     let bounds = elimination_bounds(&rules, 1.0).unwrap();
     assert_eq!(bounds.len(), 6);
     assert!(approx(bounds[4], 100.0 * (2.0f64 / 3.0).powi(5)));
@@ -338,7 +348,10 @@ fn bounds_stop_at_a_positive_low() {
 #[test]
 fn equilibrium_is_a_positive_low() {
     // range 10..100: level 0 = 55, level 4 = 10.86, equilibrium = 10
-    let rules = Rules { low: 10.0, ..Rules::default() };
+    let rules = Rules {
+        low: 10.0,
+        ..Rules::default()
+    };
     assert_eq!(reasoning_level(10.0, &rules), Ok(Level::Equilibrium));
     assert_eq!(reasoning_level(55.0, &rules), Ok(Level::Reasoning(0)));
 }

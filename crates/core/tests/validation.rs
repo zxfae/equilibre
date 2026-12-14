@@ -10,7 +10,11 @@ fn game(rows: usize, cols: usize, payoffs: Vec<Vec<(f64, f64)>>) -> Game {
 
 #[test]
 fn accepts_a_well_formed_game() {
-    let g = game(2, 2, vec![vec![(3.0, 3.0), (0.0, 5.0)], vec![(5.0, 0.0), (1.0, 1.0)]]);
+    let g = game(
+        2,
+        2,
+        vec![vec![(3.0, 3.0), (0.0, 5.0)], vec![(5.0, 0.0), (1.0, 1.0)]],
+    );
     assert_eq!(validate(&g), Ok(()));
 }
 
@@ -22,7 +26,13 @@ fn rejects_a_game_without_strategies() {
 #[test]
 fn rejects_a_missing_row() {
     let g = game(2, 2, vec![vec![(3.0, 3.0), (0.0, 5.0)]]);
-    assert_eq!(validate(&g), Err(GameError::RowCount { expected: 2, found: 1 }));
+    assert_eq!(
+        validate(&g),
+        Err(GameError::RowCount {
+            expected: 2,
+            found: 1
+        })
+    );
 }
 
 #[test]
@@ -30,7 +40,11 @@ fn rejects_a_short_row() {
     let g = game(2, 2, vec![vec![(3.0, 3.0), (0.0, 5.0)], vec![(5.0, 0.0)]]);
     assert_eq!(
         validate(&g),
-        Err(GameError::RowLength { row: 1, expected: 2, found: 1 })
+        Err(GameError::RowLength {
+            row: 1,
+            expected: 2,
+            found: 1
+        })
     );
 }
 
@@ -49,13 +63,25 @@ fn rejects_infinity() {
 /// Errors read as sentences, with rows and columns counted from 1.
 #[test]
 fn errors_read_as_sentences() {
-    assert_eq!(GameError::NoStrategies.to_string(), "a player has no strategy");
     assert_eq!(
-        GameError::RowCount { expected: 3, found: 2 }.to_string(),
+        GameError::NoStrategies.to_string(),
+        "a player has no strategy"
+    );
+    assert_eq!(
+        GameError::RowCount {
+            expected: 3,
+            found: 2
+        }
+        .to_string(),
         "2 payoff rows, expected 3"
     );
     assert_eq!(
-        GameError::RowLength { row: 1, expected: 3, found: 2 }.to_string(),
+        GameError::RowLength {
+            row: 1,
+            expected: 3,
+            found: 2
+        }
+        .to_string(),
         "row 2 has 2 payoffs, expected 3"
     );
     assert_eq!(
