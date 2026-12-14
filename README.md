@@ -17,7 +17,7 @@ Notes on what I learn along the way: [zxfae/TIL](https://github.com/zxfae/TIL).
 - **No dependencies.** `equilibre-core` depends on nothing, so every block can be reused anywhere.
 - **Tests first.** Each concept starts with hand-solved examples turned into tests. The Rust
   examples in this README are tests too.
-- **Cross-checked.** The pure equilibria that `nash` finds in every file of `examples/` match
+- **Cross-checked.** The pure equilibria that `equilibre` finds in every file of `examples/` match
   those of [Nashpy](https://github.com/drvinceknight/Nashpy), an established Python library.
   Run the check with `scripts/check_nashpy.py`; continuous integration runs it on every change.
 
@@ -239,7 +239,7 @@ Moi,0
 ```
 
 ```sh
-cargo run -p keynes-cli -- examples/class.csv
+cargo run -p equilibre-keynes -- examples/class.csv
 ```
 
 ```text
@@ -261,10 +261,10 @@ the best response to level k−1, and choices above ⅔ of the maximum can never
 (dominated). The Nash equilibrium is 0, yet the player who plays it rarely wins: being
 fully rational is not enough when the others are not.
 
-Install it with `cargo install --path crates/keynes-cli`, then run `keynes <file>`
+Install it with `cargo install --path crates/equilibre-keynes`, then run `keynes <file>`
 (use `-` to read from standard input).
 
-### `nash`
+### `equilibre`
 
 Solves a two-player game written as a payoff table: `|` between columns, and
 `row payoff, column payoff` in each cell.
@@ -278,7 +278,7 @@ Bottom    | 0, 4   | 2, 2   | 5, 1
 ```
 
 ```sh
-cargo run -p nash-cli -- examples/three-by-three.game
+cargo run -p equilibre-cli -- examples/three-by-three.game
 ```
 
 ```text
@@ -303,12 +303,12 @@ must reason about each other), then every pure Nash equilibrium: a cell where ne
 gains by switching alone. A game can have one, several (`examples/meeting.game`) or none
 (`examples/pennies.game`, `examples/penalty.game`), in which case the players must randomize.
 
-Install it with `cargo install --path crates/nash-cli`, then run `nash <file>`
+Install it with `cargo install --path crates/equilibre-cli`, then run `equilibre <file>`
 (use `-` to read from standard input).
 
 ### Classic games
 
-`examples/` holds the standard two-player games, ready to run through `nash`:
+`examples/` holds the standard two-player games, ready to run through `equilibre`:
 
 | File | Game | Pure equilibria | Lesson |
 |---|---|---|---|
@@ -335,8 +335,8 @@ crates/
 │   │   │   └── mixed.rs         # mixed strategies, expected payoff, equilibrium check
 │   │   └── table.rs       # plain-text payoff tables
 │   └── tests/
-├── keynes-cli/            # the `keynes` command
-└── nash-cli/              # the `nash` command
+├── equilibre-cli/        # the `equilibre` command
+└── equilibre-keynes/     # the `keynes` command
 examples/                  # sample inputs
 scripts/check_nashpy.py    # cross-check against Nashpy (Python, outside the crates)
 ```

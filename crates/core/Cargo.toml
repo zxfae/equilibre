@@ -4,5 +4,9 @@ version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"
 description = "Game theory building blocks: pure, deterministic and tested"
+repository = "https://github.com/zxfae/equilibre"
+readme = "../../README.md"
+keywords = ["game-theory", "nash-equilibrium", "mixed-strategy", "economics", "mechanism-design"]
+categories = ["mathematics", "science", "algorithms"]
 
 [dependencies]

@@ -1,4 +1,4 @@
-//! `nash`: solve a two-player game written as a payoff table.
+//! `equilibre`: solve a two-player game written as a payoff table.
 //!
 //! Input: a table with `|` between columns. The first line names the column
 //! player's strategies; each following line starts with a row strategy, then one
@@ -17,7 +17,7 @@ use std::process::ExitCode;
 use equilibre_core::normal_form::{iterated_elimination, pure_nash, Game};
 use equilibre_core::table::parse;
 
-const USAGE: &str = "usage: nash <file>   (a payoff table, `-` for stdin)";
+const USAGE: &str = "usage: equilibre <file>   (a payoff table, `-` for stdin)";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();

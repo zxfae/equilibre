@@ -1,0 +1,17 @@
+[package]
+name = "equilibre-cli"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Solve a two-player game from a payoff table: domination and Nash equilibria"
+repository = "https://github.com/zxfae/equilibre"
+readme = "../../README.md"
+keywords = ["game-theory", "nash-equilibrium", "cli", "economics"]
+categories = ["command-line-utilities", "mathematics", "science"]
+
+[[bin]]
+name = "equilibre"
+path = "src/main.rs"
+
+[dependencies]
+equilibre-core = { path = "../core", version = "0.1.0" }
