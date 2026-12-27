@@ -123,10 +123,19 @@ pub fn is_mixed_equilibrium(
         column_mix_payoff += p * payoff;
     }
 
-    if best_row_payoff > row_mix_payoff + 1e-9 {
+    let mut largest = 0.0_f64;
+    for row in &game.payoffs {
+        for &(row_gain, column_gain) in row {
+            largest = largest.max(row_gain.abs()).max(column_gain.abs());
+        }
+    }
+
+    let margin = 1e-9 * largest.max(1.0);
+
+    if best_row_payoff > row_mix_payoff + margin {
         return Ok(false);
     }
-    if best_column_payoff > column_mix_payoff + 1e-9 {
+    if best_column_payoff > column_mix_payoff + margin {
         return Ok(false);
     }
     Ok(true)

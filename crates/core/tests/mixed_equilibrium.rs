@@ -102,3 +102,72 @@ fn a_column_mix_with_too_many_entries_is_reported_as_wrong_length() {
         })
     );
 }
+
+/// very large payoff, both players mix two thirds, one third,
+fn payoff_scale() -> Game {
+    table::parse(
+        "
+                 | A                | B
+        Up       | 3.7e20, 0        | 0, 3.7e20
+        Down     | 0, 7.4e20        | 7.4e20, 0
+        ",
+    )
+    .unwrap()
+}
+
+#[test]
+fn an_equilibrium_with_payoffs_in_very_large_payoff_survives_rounding() {
+    let g = payoff_scale();
+    let mix = [2.0 / 3.0, 1.0 / 3.0];
+    assert_eq!(is_mixed_equilibrium(&g, &mix, &mix), Ok(true));
+}
+
+#[test]
+fn a_real_gap_with_very_large_payoffs_is_still_detected() {
+    let g = payoff_scale();
+    let half = [0.5, 0.5];
+    assert_eq!(is_mixed_equilibrium(&g, &half, &half), Ok(false));
+}
+
+/// Only losses, up to 4e20: the row player mixes one third, two thirds,
+/// the column player four fifths, one fifth.
+fn large_losses() -> Game {
+    table::parse(
+        "
+                 | A                 | B
+        Up       | -1e20, 0          | 0, -2e20
+        Down     | 0, -1e20          | -4e20, 0
+        ",
+    )
+    .unwrap()
+}
+
+#[test]
+fn an_equilibrium_with_very_large_losses_survives_rounding() {
+    let g = large_losses();
+    assert_eq!(
+        is_mixed_equilibrium(&g, &[1.0 / 3.0, 2.0 / 3.0], &[4.0 / 5.0, 1.0 / 5.0]),
+        Ok(true)
+    );
+}
+
+/// Small payoffs: moving to Up earns the row player one millionth more than Down.
+fn tiny_gap() -> Game {
+    table::parse(
+        "
+                 | A            | B
+        Up       | 1.000001, 0  | 1.000001, 0
+        Down     | 1, 0         | 1, 0
+        ",
+    )
+    .unwrap()
+}
+
+#[test]
+fn a_tiny_real_gap_with_small_payoffs_is_still_detected() {
+    let g = tiny_gap();
+    assert_eq!(
+        is_mixed_equilibrium(&g, &[0.0, 1.0], &[0.5, 0.5]),
+        Ok(false)
+    );
+}
