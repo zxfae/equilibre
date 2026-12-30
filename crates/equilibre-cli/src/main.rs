@@ -81,8 +81,8 @@ fn number(x: f64) -> String {
 
 /// Builds the text report: elimination round by round, then the equilibria.
 fn report(game: &Game) -> String {
-    let rows = &game.row_strategies;
-    let cols = &game.col_strategies;
+    let rows = game.row_strategies();
+    let cols = game.col_strategies();
     let mut out = String::new();
 
     out += &format!("Game     {} x {}\n", rows.len(), cols.len());
@@ -120,7 +120,7 @@ fn report(game: &Game) -> String {
         out += "  so the players must randomize (mixed strategies)\n";
     }
     for (r, c) in equilibria {
-        let (a, b) = game.payoffs[r][c];
+        let (a, b) = game.payoffs()[r][c];
         out += &format!(
             "  ({}, {})  payoffs {}, {}\n",
             rows[r],

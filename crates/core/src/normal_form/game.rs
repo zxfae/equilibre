@@ -22,16 +22,47 @@ impl Player {
 /// `payoffs[r][c]` is `(row payoff, column payoff)` when the row player
 /// plays strategy `r` and the column player plays strategy `c`.
 ///
-/// The solving functions assume a valid game: check games built by hand
-/// with [`validate`] first. [`crate::table::parse`] already does.
+/// Construct a game with [`Game::new`] or [`crate::table::parse`]. Both
+/// validate the matrix before exposing it for read-only access.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Game {
-    pub row_strategies: Vec<String>,
-    pub col_strategies: Vec<String>,
-    pub payoffs: Vec<Vec<(f64, f64)>>,
+    row_strategies: Vec<String>,
+    col_strategies: Vec<String>,
+    payoffs: Vec<Vec<(f64, f64)>>,
 }
 
 impl Game {
+    /// Build a game, rejecting missing strategies, mismatched dimensions
+    /// and non-finite payoffs with the same errors as [`validate`].
+    pub fn new(
+        row_strategies: Vec<String>,
+        col_strategies: Vec<String>,
+        payoffs: Vec<Vec<(f64, f64)>>,
+    ) -> Result<Self, GameError> {
+        let game = Self {
+            row_strategies,
+            col_strategies,
+            payoffs,
+        };
+        validate(&game)?;
+        Ok(game)
+    }
+
+    /// The row player's strategies, in matrix order.
+    pub fn row_strategies(&self) -> &[String] {
+        &self.row_strategies
+    }
+
+    /// The column player's strategies, in matrix order.
+    pub fn col_strategies(&self) -> &[String] {
+        &self.col_strategies
+    }
+
+    /// Payoff pairs indexed by row, then column.
+    pub fn payoffs(&self) -> &[Vec<(f64, f64)>] {
+        &self.payoffs
+    }
+
     /// Payoff of `player` when they play `own` and the opponent plays `opponent`.
     pub fn payoff(&self, player: Player, own: usize, opponent: usize) -> f64 {
         match player {

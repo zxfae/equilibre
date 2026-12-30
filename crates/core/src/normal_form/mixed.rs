@@ -124,7 +124,7 @@ pub fn is_mixed_equilibrium(
     }
 
     let mut largest = 0.0_f64;
-    for row in &game.payoffs {
+    for row in game.payoffs() {
         for &(row_gain, column_gain) in row {
             largest = largest.max(row_gain.abs()).max(column_gain.abs());
         }

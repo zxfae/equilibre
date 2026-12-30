@@ -60,8 +60,8 @@ pub struct Elimination {
 /// left. In each round, every strategy dominated in the current table, for
 /// either player, is removed at once.
 pub fn iterated_elimination(game: &Game) -> Elimination {
-    let mut rows: Vec<usize> = (0..game.row_strategies.len()).collect();
-    let mut cols: Vec<usize> = (0..game.col_strategies.len()).collect();
+    let mut rows: Vec<usize> = (0..game.strategy_count(Player::Row)).collect();
+    let mut cols: Vec<usize> = (0..game.strategy_count(Player::Column)).collect();
     let mut rounds = Vec::new();
 
     loop {

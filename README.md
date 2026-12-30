@@ -46,15 +46,15 @@ Bottom     (0, 4)   (2, 2)   (5, 1)
 ```rust
 use equilibre_core::normal_form::{iterated_elimination, Game};
 
-let game = Game {
-    row_strategies: vec!["top".into(), "middle".into(), "bottom".into()],
-    col_strategies: vec!["left".into(), "center".into(), "right".into()],
-    payoffs: vec![
+let game = Game::new(
+    vec!["top".into(), "middle".into(), "bottom".into()],
+    vec!["left".into(), "center".into(), "right".into()],
+    vec![
         vec![(2.0, 1.0), (3.0, 3.0), (0.0, 2.0)],
         vec![(1.0, 2.0), (4.0, 3.0), (1.0, 0.0)],
         vec![(0.0, 4.0), (2.0, 2.0), (5.0, 1.0)],
     ],
-};
+).unwrap();
 
 let result = iterated_elimination(&game);
 assert_eq!(result.rounds.len(), 4); // Right, then Bottom, then Left, then Top
@@ -88,17 +88,18 @@ let game = table::parse("
 assert_eq!(pure_nash(&game), vec![(1, 1)]); // both betray
 ```
 
-A game built by hand can be checked with `validate`. Its errors read as sentences:
+Build a game with `Game::new(rows, columns, payoffs)` instead of a struct literal.
+The fields are now private: use `row_strategies()`, `col_strategies()` and `payoffs()`
+to borrow them. The constructor runs `validate` before returning a game:
 
 ```rust
-use equilibre_core::normal_form::{validate, Game};
+use equilibre_core::normal_form::Game;
 
-let game = Game {
-    row_strategies: vec!["top".into(), "bottom".into()],
-    col_strategies: vec!["left".into(), "right".into()],
-    payoffs: vec![vec![(1.0, 1.0), (0.0, 0.0)], vec![(0.0, 0.0)]],
-};
-let error = validate(&game).unwrap_err();
+let error = Game::new(
+    vec!["top".into(), "bottom".into()],
+    vec!["left".into(), "right".into()],
+    vec![vec![(1.0, 1.0), (0.0, 0.0)], vec![(0.0, 0.0)]],
+).unwrap_err();
 assert_eq!(error.to_string(), "row 2 has 1 payoffs, expected 2");
 ```
 
