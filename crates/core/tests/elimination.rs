@@ -1,11 +1,12 @@
 use equilibre_core::normal_form::{iterated_elimination, Elimination, Game, Round};
 
 fn game(rows: &[&str], cols: &[&str], payoffs: Vec<Vec<(f64, f64)>>) -> Game {
-    Game {
-        row_strategies: rows.iter().map(|s| s.to_string()).collect(),
-        col_strategies: cols.iter().map(|s| s.to_string()).collect(),
+    Game::new(
+        rows.iter().map(|s| s.to_string()).collect(),
+        cols.iter().map(|s| s.to_string()).collect(),
         payoffs,
-    }
+    )
+    .unwrap()
 }
 
 fn round(rows: &[usize], cols: &[usize]) -> Round {

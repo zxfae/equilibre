@@ -11,7 +11,7 @@
 //! Bottom  | 5, 0   | 1, 1
 //! ```
 
-use crate::normal_form::{validate, Game};
+use crate::normal_form::Game;
 
 /// Splits a table line on `|` and trims each cell.
 fn cells(line: &str) -> Vec<&str> {
@@ -63,13 +63,7 @@ pub fn parse(input: &str) -> Result<Game, String> {
         return Err("the table has no rows".to_string());
     }
 
-    let game = Game {
-        row_strategies,
-        col_strategies,
-        payoffs,
-    };
-    validate(&game).map_err(|e| format!("invalid game: {e}"))?;
-    Ok(game)
+    Game::new(row_strategies, col_strategies, payoffs).map_err(|e| format!("invalid game: {e}"))
 }
 
 /// Parses `a, b` into a pair of payoffs.
@@ -98,10 +92,10 @@ mod tests {
     #[test]
     fn parses_names_and_payoffs() {
         let game = parse(DILEMMA).unwrap();
-        assert_eq!(game.row_strategies, vec!["Silent", "Betray"]);
-        assert_eq!(game.col_strategies, vec!["Silent", "Betray"]);
-        assert_eq!(game.payoffs[0][1], (0.0, 5.0));
-        assert_eq!(game.payoffs[1][0], (5.0, 0.0));
+        assert_eq!(game.row_strategies(), vec!["Silent", "Betray"]);
+        assert_eq!(game.col_strategies(), vec!["Silent", "Betray"]);
+        assert_eq!(game.payoffs()[0][1], (0.0, 5.0));
+        assert_eq!(game.payoffs()[1][0], (5.0, 0.0));
     }
 
     #[test]

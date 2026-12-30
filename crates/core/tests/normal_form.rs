@@ -6,14 +6,15 @@ const BETRAY: usize = 1;
 /// Builds a prisoner's dilemma from the four row payoffs; the game is symmetric.
 fn dilemma(both_silent: f64, sucker: f64, temptation: f64, both_betray: f64) -> Game {
     let names = vec!["silent".to_string(), "betray".to_string()];
-    Game {
-        row_strategies: names.clone(),
-        col_strategies: names,
-        payoffs: vec![
+    Game::new(
+        names.clone(),
+        names,
+        vec![
             vec![(both_silent, both_silent), (sucker, temptation)],
             vec![(temptation, sucker), (both_betray, both_betray)],
         ],
-    }
+    )
+    .unwrap()
 }
 
 /// Original game: silent (3,3) (0,5) / betray (5,0) (1,1).
@@ -116,11 +117,12 @@ const RIGHT: usize = 1;
 /// Top       (1, 4)   (2, 1)
 /// Bottom    (3, 5)   (0, 2)
 fn asymmetric() -> Game {
-    Game {
-        row_strategies: vec!["top".to_string(), "bottom".to_string()],
-        col_strategies: vec!["left".to_string(), "right".to_string()],
-        payoffs: vec![vec![(1.0, 4.0), (2.0, 1.0)], vec![(3.0, 5.0), (0.0, 2.0)]],
-    }
+    Game::new(
+        vec!["top".to_string(), "bottom".to_string()],
+        vec!["left".to_string(), "right".to_string()],
+        vec![vec![(1.0, 4.0), (2.0, 1.0)], vec![(3.0, 5.0), (0.0, 2.0)]],
+    )
+    .unwrap()
 }
 
 #[test]
@@ -170,19 +172,20 @@ const MIDDLE: usize = 1;
 /// Middle    (2, 2)   (1, 3)
 /// Bottom    (5, 0)   (0, 1)
 fn three_rows() -> Game {
-    Game {
-        row_strategies: vec![
+    Game::new(
+        vec![
             "top".to_string(),
             "middle".to_string(),
             "bottom".to_string(),
         ],
-        col_strategies: vec!["left".to_string(), "right".to_string()],
-        payoffs: vec![
+        vec!["left".to_string(), "right".to_string()],
+        vec![
             vec![(4.0, 1.0), (3.0, 0.0)],
             vec![(2.0, 2.0), (1.0, 3.0)],
             vec![(5.0, 0.0), (0.0, 1.0)],
         ],
-    }
+    )
+    .unwrap()
 }
 
 #[test]
@@ -211,13 +214,14 @@ fn bottom_does_not_dominate_middle_with_three_rows() {
 /// later columns are better again: the check must stop at the first loss.
 #[test]
 fn a_single_loss_rules_out_weak_domination() {
-    let g = Game {
-        row_strategies: vec!["a".to_string(), "b".to_string()],
-        col_strategies: vec!["x".to_string(), "y".to_string(), "z".to_string()],
-        payoffs: vec![
+    let g = Game::new(
+        vec!["a".to_string(), "b".to_string()],
+        vec!["x".to_string(), "y".to_string(), "z".to_string()],
+        vec![
             vec![(5.0, 0.0), (1.0, 0.0), (6.0, 0.0)],
             vec![(3.0, 0.0), (4.0, 0.0), (2.0, 0.0)],
         ],
-    };
+    )
+    .unwrap();
     assert!(!weakly_dominates(&g, Player::Row, 0, 1));
 }
